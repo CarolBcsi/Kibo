@@ -541,19 +541,19 @@ void RefreshPoints(ULONGLONG interval) {
         self.point_total = total_items;
         // 把“为什么是 0”说清楚：未就绪 / 本图无点位 / 有结果但缺奇波分组或坐标。
         if (!collection_ready) {
-            self.points_error = collection_error.empty() ? "全图扫描未就绪（场景地图尚未完成加载）"
-                                                         : ("全图扫描未就绪：" + collection_error);
+            self.points_error = collection_error.empty() ? std::string(KT("全图扫描未就绪（场景地图尚未完成加载）"))
+                                                         : (std::string(KT("全图扫描未就绪：")) + collection_error);
         } else if (rows == 0) {
-            if (total_items == 0) self.points_error = "本图扫描结果为空（该场景没有可扫描对象）";
-            else if (group_items == 0) self.points_error = "扫描到 " + std::to_string(total_items) + " 个对象，但其中没有奇波分组";
-            else self.points_error = "奇波分组有 " + std::to_string(group_items) + " 条，但缺少有效坐标或名称";
+            if (total_items == 0) self.points_error = KT("本图扫描结果为空（该场景没有可扫描对象）");
+            else if (group_items == 0) self.points_error = std::string(KT("扫描到 ")) + std::to_string(total_items) + KT(" 个对象，但其中没有奇波分组");
+            else self.points_error = std::string(KT("奇波分组有 ")) + std::to_string(group_items) + KT(" 条，但缺少有效坐标或名称");
         } else {
             self.points_error.clear();
         }
     } catch (const std::exception& exception) {
         self.points_error = exception.what();
     } catch (...) {
-        self.points_error = "全图扫描异常";
+        self.points_error = KT("全图扫描异常");
     }
 }
 

@@ -603,10 +603,13 @@ void Application::Draw() {
                                 const bool hasIcon = icon != menu::card_icons.end() && icon->second;
                                 char chip[128]{};
                                 const auto ballName = ball.value("name", std::string());
-                                if (ballName.empty())
+                                const char* cardFallback = menu::CardName(static_cast<long long>(id));
+                                const std::string displayName = !ballName.empty() ? ballName
+                                    : (cardFallback ? std::string(cardFallback) : std::string());
+                                if (displayName.empty())
                                     std::snprintf(chip, sizeof(chip), KT("星结卡 %lld ×%lld"), static_cast<long long>(id), static_cast<long long>(count));
                                 else
-                                    std::snprintf(chip, sizeof(chip), "%s ×%lld", KT(ballName.c_str()), static_cast<long long>(count));
+                                    std::snprintf(chip, sizeof(chip), "%s ×%lld", KT(displayName.c_str()), static_cast<long long>(count));
                                 const float chipWidth = std::min(limit, hasIcon ? 76 * scale : ImGui::CalcTextSize(chip).x + 22 * scale);
                                 const float chipHeight = (hasIcon ? 88 : 26) * scale;
                                 if (x > 0.0f && x + chipWidth > limit) { x = 0.0f; y += rowHeight + gap; rowHeight = 0.0f; }
@@ -637,14 +640,14 @@ void Application::Draw() {
                                         menu::Add(quantityAt, {quantitySize.x + 3 * scale, quantitySize.y + scale}), IM_COL32(0, 0, 0, 150), 3 * scale);
                                     card_draw->AddText(quantityAt, menu::text, quantity);
                                 }
-                                const auto label = hasIcon ? (ballName.empty() ? std::to_string(id) : std::string(KT(ballName.c_str()))) : std::string(chip);
+                                const auto label = hasIcon ? (displayName.empty() ? std::to_string(id) : std::string(KT(displayName.c_str()))) : std::string(chip);
                                 const float labelTop = a.y + (hasIcon ? 62 * scale : 0);
                                 const auto labelSize = ImGui::CalcTextSize(label.c_str());
                                 ImGui::PushClipRect({a.x, labelTop}, b, true);
                                 card_draw->AddText({a.x + (chipWidth - labelSize.x) * .5f,
                                     labelTop + (b.y - labelTop - labelSize.y) * .5f}, selected ? menu::text : menu::secondary, label.c_str());
                                 ImGui::PopClipRect();
-                                if (ImGui::IsItemHovered()) ImGui::SetTooltip(KT("%s · 道具 ID %lld · 持有 %lld"), KT(ballName.c_str()),
+                                if (ImGui::IsItemHovered()) ImGui::SetTooltip(KT("%s · 道具 ID %lld · 持有 %lld"), KT(displayName.c_str()),
                                     static_cast<long long>(id), static_cast<long long>(count));
                                 ImGui::PopID();
                                 x += chipWidth + gap;

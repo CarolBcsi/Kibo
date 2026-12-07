@@ -16,8 +16,8 @@
 namespace kibo::menu {
 // Render-owned resource; created/released together with the ImGui device context.
 inline ImTextureID product_icon{};
-inline constexpr std::array<int, 9> card_icon_ids{1000001, 1000002, 1000003, 1000004, 1000005,
-                                               1000006, 1000007, 1000008, 1000091};
+inline constexpr std::array<int, 10> card_icon_ids{1000001, 1000002, 1000003, 1000004, 1000005,
+                                               1000006, 1000007, 1000008, 1000009, 1000091};
 // The renderer owns these textures and clears the IDs before releasing its device.
 inline std::map<int, ImTextureID> card_icons;
 inline ImU32 CardRarityColor(int id) {
@@ -27,11 +27,29 @@ inline ImU32 CardRarityColor(int id) {
     case 1000003: return IM_COL32(45, 205, 180, 255);
     case 1000008: return IM_COL32(74, 150, 240, 255);
     case 1000004: case 1000006: return IM_COL32(168, 110, 246, 255);
-    case 1000005: return IM_COL32(236, 190, 72, 255);
+    case 1000005: case 1000009: return IM_COL32(236, 190, 72, 255);
     default: return IM_COL32(120, 128, 146, 255);
     }
 }
 inline bool CardIsPrismatic(int id) { return id == 1000091; }
+// Fallback display name for a star card id, used when the game did not supply
+// a name (ballName empty). Returns a Simplified key so i18n::Translate maps it
+// to Traditional on the TW build; nullptr for an unknown id.
+inline const char* CardName(long long id) {
+    switch (id) {
+    case 1000001: return "\xE6\x99\xAE\xE9\x80\x9A\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 普通的星结卡
+    case 1000002: return "\xE5\xA5\x87\xE7\x89\xB9\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 奇特的星结卡
+    case 1000003: return "\xE7\x8F\x8D\xE8\xB4\xB5\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 珍贵的星结卡
+    case 1000004: return "\xE9\x97\xAA\xE8\x80\x80\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 闪耀的星结卡
+    case 1000005: return "\xE9\x8E\x8F\xE5\x85\x89\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 鎏光的星结卡
+    case 1000006: return "\xE5\x8D\x93\xE7\x84\xB6\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 卓然的星结卡
+    case 1000007: return "\xE7\xB2\xBE\xE7\xBE\x8E\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 精美的星结卡
+    case 1000008: return "\xE5\x87\xBA\xE4\xBC\x97\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 出众的星结卡
+    case 1000009: return "\xE6\x97\xA0\xE7\x91\x95\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 无瑕的星结卡
+    case 1000091: return "\xE5\xB9\xBB\xE5\xBD\xA9\xE7\x9A\x84\xE6\x98\x9F\xE7\xBB\x93\xE5\x8D\xA1"; // 幻彩的星结卡
+    default: return nullptr;
+    }
+}
 inline void DrawRainbowBorder(ImDrawList* draw, ImVec2 a, ImVec2 b, float thickness) {
     const float phase = static_cast<float>(ImGui::GetTime()) * .18f;
     constexpr int segments = 72;

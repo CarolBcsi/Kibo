@@ -9,7 +9,13 @@ enum class Locale { ZhCn, ZhTw };
 inline Locale g_locale = Locale::ZhCn;
 
 inline void SetLocaleFromName(std::string_view name) noexcept {
-    g_locale = name == "zh-TW" ? Locale::ZhTw : Locale::ZhCn;
+    // An explicit Traditional preference selects Traditional. English, unknown
+    // and empty values keep the Simplified fallback, so untranslated text stays
+    // readable and matches what the launcher resolves.
+    g_locale = (name == "zh-TW" || name == "zh-HK" || name == "zh-MO" ||
+                name == "zh-Hant" || name == "zh-Hant-TW")
+                   ? Locale::ZhTw
+                   : Locale::ZhCn;
 }
 
 // Keep Simplified literals and untranslated fallback text unchanged. The sorted
